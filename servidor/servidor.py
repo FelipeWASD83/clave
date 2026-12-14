@@ -357,7 +357,7 @@ def r_chave_apagar(h: Manipulador):
 
 
 CAMPOS_NUMERICOS = {"teto_mensal_usd": (0, 100000), "dia_virada": (1, 28), "teto_tarefa_code_usd": (0, 10000),
-                    "compactar_em": (50000, 900000), "tamanho_letra": (12, 24), "max_voltas_code": (10, 1000)}
+                    "compactar_em": (50000, 900000), "tamanho_letra": (12, 24), "max_voltas_code": (0, 1000)}
 
 
 @rota("POST", "/api/config")
@@ -371,6 +371,8 @@ def r_config(h: Manipulador):
             if v in (None, ""):
                 if k == "teto_mensal_usd":
                     limpo[k] = None
+                elif k == "max_voltas_code":  # campo vazio = sem limite
+                    limpo[k] = 0
                 continue
             try:
                 v = float(v)
@@ -380,6 +382,8 @@ def r_config(h: Manipulador):
             v = max(lo, min(hi, v))
             if k in ("dia_virada", "compactar_em", "tamanho_letra", "max_voltas_code"):
                 v = int(v)
+            if k == "max_voltas_code" and 0 < v < 10:
+                v = 10
         if k == "idioma" and v not in config.IDIOMAS:
             raise Erro(400, t("Valor inválido em {campo}.", campo=k))
         if k == "tom":
@@ -1868,6 +1872,18 @@ def migrar_haiku_padrao() -> None:
     config.salvar(novo)
 
 
+def migrar_voltas_sem_limite() -> None:
+    """5.2.3: o Code deixou de pausar depois de N ações seguidas (o teto por tarefa e o mensal continuam). Quem ficou
+    com os 60 de antes passa para sem limite; quem escolheu outro número mantém o dele."""
+    cfg = config.carregar()
+    if cfg.get("voltas_sem_limite_migrado"):
+        return
+    novo = {"voltas_sem_limite_migrado": True}
+    if cfg.get("max_voltas_code") == 60:
+        novo["max_voltas_code"] = 0
+    config.salvar(novo)
+
+
 def main() -> int:
     global _servidor
     ap = argparse.ArgumentParser()
@@ -1883,6 +1899,7 @@ def main() -> int:
     banco.conexao()
     migrar_web_por_padrao()
     migrar_haiku_padrao()
+    migrar_voltas_sem_limite()
     import videos
     videos.baixar_todos()  # os vídeos das lições que faltam, em segundo plano (aparecem na aba Tarefas)
     import mapas

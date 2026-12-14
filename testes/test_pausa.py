@@ -74,6 +74,41 @@ class TestPausaFicaGuardada(unittest.TestCase):
         self.assertEqual(pausa["motivo"], "voltas")
         self.assertIn("12 ações", pausa["mensagem"])
 
+    def test_sem_limite_de_acoes_passa_das_60(self):
+        class Bloco:
+            def __init__(self, i):
+                self.i = i
+
+            def model_dump(self, **_):
+                return {"type": "tool_use", "id": f"t{self.i}", "name": "ler_arquivo", "input": {"caminho": "x"}}
+
+        class Final:
+            def __init__(self, i, stop):
+                self.content, self.usage, self.model, self.stop_reason = [Bloco(i)], None, "claude-haiku-5-5", stop
+
+        antes = config.carregar().get("max_voltas_code")
+        config.salvar({"max_voltas_code": 0})
+        try:
+            cid = banco.criar_conversa(modo="code", pasta=self.pasta, titulo="teste")["id"]
+            banco.adicionar_mensagem(cid, None, "user", [{"type": "text", "text": "faz algo bem longo"}])
+            ex = execucao.Execucao(cid, {"sem_conselheiro": True, "modelo": "claude-haiku-5-5"})
+            chamadas = []
+
+            def chamar(cli, kw):
+                chamadas.append(1)
+                return Final(len(chamadas), "end_turn" if len(chamadas) >= 150 else "tool_use")
+            ex._chamar = chamar
+            ex._ferramentas = lambda usos, cfg, modo: [
+                {"type": "tool_result", "tool_use_id": u["id"], "content": "ok"} for u in usos]
+            ex.rodar()
+        finally:
+            config.salvar({"max_voltas_code": antes})
+        self.assertEqual(len(chamadas), 150)  # o modelo terminou sozinho, sem pausa no caminho
+        self.assertIsNone(ex.eventos[-1]["pausa"])
+
+    def test_padrao_e_sem_limite(self):
+        self.assertEqual(config.PADRAO["max_voltas_code"], 0)
+
     def test_resposta_normal_nao_tem_pausa(self):
         cid = banco.criar_conversa(modo="code", pasta=self.pasta, titulo="teste")["id"]
         banco.adicionar_mensagem(cid, None, "user", [{"type": "text", "text": "oi"}])

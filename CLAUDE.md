@@ -285,8 +285,12 @@ window ◄── http://127.0.0.1:8040/?t=<secret>  (becomes an HttpOnly cookie 
   logins, storage and cache are credentials too; without the bridge there is nothing to clear). Conversations,
   projects, memory and attachments stay. `resetar()` keeps what is not a preference: `plugins` (resetting would turn
   a third-party plugin the person disabled back on), `ajudantes` (the lesson helper chats would be orphaned),
-  `web_por_padrao_migrada` (the 3.1.0 migration would run again and wipe each chat's Web choice) and
-  `padrao_haiku_migrado` (the 5.0 migration would run again).
+  `web_por_padrao_migrada` (the 3.1.0 migration would run again and wipe each chat's Web choice),
+  `padrao_haiku_migrado` (the 5.0 migration would run again) and `voltas_sem_limite_migrado` (the 5.2.3 one, which
+  turns `max_voltas_code` from 60 into 0 = no limit, would run again).
+- **Code has no actions-in-a-row limit by default since 5.2.3** (`max_voltas_code` = 0). The per-task cap and the
+  monthly cap are what hold a task back. With a number (10 to 1000), the loop in `execucao.py` pauses there as
+  before; chat and workflow steps keep the fixed `MAX_VOLTAS`.
 - **Uninstall never runs on a development copy, in the demo or outside the launcher** (`servidor/desinstalador.py`
   refuses `.git`, `DEMO` and a missing `CLAVE_LANCADOR`; the tests start the real server from the Clave folder, so
   this is what keeps the test suite from uninstalling an install), only deletes a folder with `versao.json` and

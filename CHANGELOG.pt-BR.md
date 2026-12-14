@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md) · **Português**
 
+## 5.2.3 (14/12/2026)
+
+**Mudou**
+
+- **O modo Code não pausa mais depois de 60 ações seguidas.** Uma tarefa longa segue até o fim sem pedir "continue"
+  no meio. O teto por tarefa e o teto do mês continuam valendo e param a tarefa como antes. Quem quiser a pausa de
+  volta põe um número (de 10 a 1000) em Configurações > Limite de gasto > Ações seguidas no modo Code; 0 ou vazio é
+  sem limite. Quem tinha escolhido outro número que não os 60 de antes fica com o dele.
+
 ## 5.2.2 (23/10/2026)
 
 **Corrigido**

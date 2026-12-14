@@ -78,6 +78,37 @@ class TestHaikuParaTodos(_ConfigTemporaria):
         self.assertTrue(cfg["baixar_videos"])
 
 
+class TestVoltasSemLimite(_ConfigTemporaria):
+    """5.2.3: o limite de ações seguidas do Code some para quem ficou no padrão antigo (60)."""
+    def _migrar(self):
+        import servidor
+        servidor.migrar_voltas_sem_limite()
+        config.recarregar()
+        return config.carregar()
+
+    def test_quem_estava_nos_60_fica_sem_limite(self):
+        (self.pasta / "config.json").write_text(json.dumps({"max_voltas_code": 60}), encoding="utf-8")
+        config.recarregar()
+        cfg = self._migrar()
+        self.assertEqual(cfg["max_voltas_code"], 0)
+        self.assertTrue(cfg["voltas_sem_limite_migrado"])
+
+    def test_numero_escolhido_fica(self):
+        (self.pasta / "config.json").write_text(json.dumps({"max_voltas_code": 200}), encoding="utf-8")
+        config.recarregar()
+        self.assertEqual(self._migrar()["max_voltas_code"], 200)
+
+    def test_roda_uma_vez_so(self):
+        self._migrar()
+        config.salvar({"max_voltas_code": 60})  # a pessoa escolheu 60 de propósito depois
+        self.assertEqual(self._migrar()["max_voltas_code"], 60)
+
+    def test_sair_da_conta_nao_faz_a_migracao_voltar(self):
+        self._migrar()
+        config.resetar()
+        self.assertTrue(config.carregar()["voltas_sem_limite_migrado"])
+
+
 class _Resposta:
     def __init__(self, dados, atraso=0.0):
         self.dados, self.pos, self.atraso = dados, 0, atraso

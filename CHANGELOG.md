@@ -2,6 +2,15 @@
 
 **English** · [Português](CHANGELOG.pt-BR.md)
 
+## 5.2.3 (2026-12-14)
+
+**Changed**
+
+- **Code mode no longer pauses after 60 actions in a row.** A long task keeps going to the end without asking for
+  "continue" halfway. The per-task cap and the monthly cap still apply and stop the task as before. To get the pause
+  back, set a number (10 to 1000) in Settings > Spending limit > Actions in a row in Code mode; 0 or empty means no
+  limit. If you had picked a number other than the old 60, you keep yours.
+
 ## 5.2.2 (2026-10-23)
 
 **Fixed**

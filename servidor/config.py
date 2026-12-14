@@ -102,7 +102,8 @@ PADRAO = {
     "dia_virada": 1,
     "ao_atingir": "bloquear",
     "teto_tarefa_code_usd": 2.0,
-    "max_voltas_code": 60,  # chamadas à API seguidas num envio do Code antes de pausar e pedir "continue"
+    "max_voltas_code": 0,  # chamadas à API seguidas num envio do Code antes de pausar; 0 = sem limite (desde a 5.2.3)
+    "voltas_sem_limite_migrado": False,
     "ajustes": {},
     "alertas_vistos": {},
     # modo Code
@@ -209,7 +210,7 @@ def resetar() -> dict:
     # de terceiro que a pessoa desligou), o índice das conversas dos ajudantes das lições (zerar deixaria essas
     # conversas órfãs) e a marca da migração da 3.1.0 (zerar faria ela rodar de novo e apagar a escolha de Web das
     # conversas)
-    for chave in ("plugins", "ajudantes", "web_por_padrao_migrada", "padrao_haiku_migrado"):
+    for chave in ("plugins", "ajudantes", "web_por_padrao_migrada", "padrao_haiku_migrado", "voltas_sem_limite_migrado"):
         novo[chave] = copy.deepcopy(antes.get(chave, PADRAO[chave]))
     with _trava:
         DADOS.mkdir(parents=True, exist_ok=True)

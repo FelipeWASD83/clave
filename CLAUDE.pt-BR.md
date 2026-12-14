@@ -284,8 +284,12 @@ janela ◄── http://127.0.0.1:8040/?t=<segredo>  (vira cookie HttpOnly e som
   logins, armazenamento e cache também são credenciais; sem a ponte não há o que limpar). Conversas, projetos,
   memória e anexos ficam. O `resetar()` mantém o que não é preferência: `plugins` (zerar religaria um plugin de
   terceiro que a pessoa desligou), `ajudantes` (as conversas dos ajudantes das lições ficariam órfãs),
-  `web_por_padrao_migrada` (a migração da 3.1.0 rodaria de novo e apagaria a escolha de Web de cada conversa) e
-  `padrao_haiku_migrado` (a migração da 5.0 rodaria de novo).
+  `web_por_padrao_migrada` (a migração da 3.1.0 rodaria de novo e apagaria a escolha de Web de cada conversa),
+  `padrao_haiku_migrado` (a migração da 5.0 rodaria de novo) e `voltas_sem_limite_migrado` (a da 5.2.3, que troca
+  o `max_voltas_code` de 60 para 0 = sem limite, rodaria de novo).
+- **O Code não tem limite de ações seguidas por padrão desde a 5.2.3** (`max_voltas_code` = 0). Quem segura a
+  tarefa são o teto por tarefa e o mensal. Com um número (10 a 1000), o loop do `execucao.py` pausa nele como
+  antes; chat e etapa de fluxo continuam com o `MAX_VOLTAS` fixo.
 - **Desinstalar nunca roda numa cópia de desenvolvimento, na demonstração nem fora do lançador**
   (`servidor/desinstalador.py` recusa `.git`, `DEMO` e a falta do `CLAVE_LANCADOR`; os testes sobem o servidor de
   verdade a partir da pasta do Clave, e é isso que impede a suíte de desinstalar uma instalação), só apaga uma pasta

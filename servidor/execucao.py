@@ -6,6 +6,7 @@ no meio sem perder nada, porque a execução guarda a lista de eventos.
 """
 from __future__ import annotations
 
+import itertools
 import os
 import threading
 import time
@@ -35,7 +36,7 @@ from ferramentas import excel as fexcel
 from ferramentas import planilhas as fplanilhas
 from i18n import t
 
-MAX_VOLTAS = 60          # chamadas à API por envio (ferramentas incluídas)
+MAX_VOLTAS = 60          # chamadas à API por envio (ferramentas incluídas); o Code de quem usa segue a configuração
 MUDAM_ARQUIVOS = ("escrever_arquivo", "editar_arquivo", "excel_alterar", "excel_no_app", "word_criar", "word_alterar",
                   "word_no_app", "email_salvar_anexo")
 # o que cada etapa de fluxo pode usar, conforme o "pode" dela
@@ -451,12 +452,13 @@ class Execucao:
         extra_desligados: set = set()
         tentou_sem_pensamento = False
         voltas = MAX_VOLTAS
-        if modo == "code" and not etapa:  # quem usa escolhe em Configurações > Limite de gasto
+        if modo == "code" and not etapa:  # quem usa escolhe em Configurações > Limite de gasto; 0 = sem limite
             try:
-                voltas = max(10, min(1000, int(cfg.get("max_voltas_code") or MAX_VOLTAS)))
+                n = int(cfg.get("max_voltas_code") or 0)
             except (TypeError, ValueError):
-                pass
-        for _volta in range(voltas):
+                n = 0
+            voltas = max(10, min(1000, n)) if n > 0 else None
+        for _volta in (itertools.count() if voltas is None else range(voltas)):
             if self.parar.is_set():
                 break
             ok, motivo = orcamento.pode_gastar()
